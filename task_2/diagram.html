@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Диаграмма классов — Симулятор фермера (task_2)</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background: #f8f9fc;
+            padding: 30px 20px;
+            margin: 0;
+            color: #1e293b;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        h1 { font-weight: 400; margin-bottom: 6px; font-size: 1.6rem; text-align: center; }
+        .subtitle { color: #64748b; font-size: 0.95rem; margin-bottom: 28px; text-align: center; }
+        .diagram-container {
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.07);
+            padding: 30px 40px;
+            overflow-x: auto;
+            margin-bottom: 24px;
+        }
+        .legend {
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.07);
+            padding: 24px 32px;
+        }
+        .legend h2 { margin: 0 0 16px 0; font-weight: 500; font-size: 1.1rem; }
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+        .legend-section h3 {
+            margin: 0 0 10px 0;
+            font-size: 0.85rem;
+            color: #475569;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .legend-item {
+            display: flex; align-items: center; gap: 12px;
+            margin-bottom: 8px; font-size: 0.92rem; color: #334155;
+        }
+        .legend-symbol, .legend-pkg {
+            font-family: 'Courier New', monospace;
+            background: #f1f5f9; padding: 4px 10px;
+            border-radius: 6px; font-weight: 600;
+            color: #4f46e5; min-width: 54px; text-align: center;
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Диаграмма классов</h1>
+    <div class="subtitle">Консольная игра «Симулятор фермера» — папка task_2</div>
+
+    <div class="diagram-container">
+        <div id="mermaid-output" style="text-align:center;color:#94a3b8;">Загрузка диаграммы…</div>
+    </div>
+
+    <div class="legend">
+        <h2>Легенда</h2>
+        <div class="legend-grid">
+            <div class="legend-section">
+                <h3>Типы связей</h3>
+                <div class="legend-item"><span class="legend-symbol">&lt;|--</span><span>Наследование</span></div>
+                <div class="legend-item"><span class="legend-symbol">*--</span><span>Композиция</span></div>
+                <div class="legend-item"><span class="legend-symbol">o--</span><span>Агрегация</span></div>
+                <div class="legend-item"><span class="legend-symbol">--&gt;</span><span>Ассоциация</span></div>
+                <div class="legend-item"><span class="legend-symbol">..&gt;</span><span>Зависимость</span></div>
+            </div>
+            <div class="legend-section">
+                <h3>Пакеты (namespace)</h3>
+                <div class="legend-item"><span class="legend-pkg">Game</span><span>точка входа</span></div>
+                <div class="legend-item"><span class="legend-pkg">entities</span><span>ферма, растения, животные</span></div>
+                <div class="legend-item"><span class="legend-pkg">events</span><span>события и лог</span></div>
+                <div class="legend-item"><span class="legend-pkg">shop</span><span>магазин</span></div>
+                <div class="legend-item"><span class="legend-pkg">data</span><span>описатели типов</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const diagramText = `
+classDiagram
+    namespace entities {
+        class Farm {
+            +EventLog log
+            +int day
+            +int actions_per_day
+            +int actions_left
+            +Plot plots
+            +Pen pens
+            +Crop crops
+            +Animal animals
+            +free_plot() Plot
+            +free_pen() Pen
+            +plant(crop_obj) bool
+            +place(animal) bool
+            +advance_day()
+        }
+        class Plot {
+            +int water_level
+            +Crop crop
+            +water()
+            +advance_day()
+        }
+        class Pen {
+            +int feed_level
+            +float feed_bonus
+            +Animal animal
+            +feed(item)
+            +advance_day()
+        }
+        class Farmer {
+            +str name
+            +int coins
+            +Inventory inventory
+            +earn(amount)
+            +spend(amount) bool
+        }
+        class Inventory {
+            +ItemStack stacks
+            +add_stack(stack)
+            +remove(item, amount) bool
+            +count(item) int
+        }
+        class Crop {
+            <<abstract>>
+            +CropData data
+            +Plot plot
+            +EventLog log
+            +int stage_number
+            +int stage_age
+            +int life_time
+            +bool spent
+            +advance_day()
+            +harvest() ActionResult
+            +water()
+            +die()
+        }
+        class RecurringCrop {
+            +advance_day()
+            +harvest() ActionResult
+        }
+        class Animal {
+            <<abstract>>
+            +AnimalData data
+            +Pen pen
+            +EventLog log
+            +str name
+            +int stage_number
+            +int stage_age
+            +int life_time
+            +advance_day()
+            +feed(item)
+            +produce() ActionResult
+            +slaughter() ActionResult
+            +die()
+        }
+    }
+
+    namespace events {
+        class EventLog {
+            +deque events
+            +push(event)
+            +flush() list
+        }
+        class GameEvent {
+            <<abstract>>
+            +str text
+            +as_string() str
+        }
+        class StageChanged {
+            +str entity
+            +str old_stage
+            +str new_stage
+        }
+        class Collected {
+            +str entity
+            +ItemStack stack
+        }
+        class Slaughtered {
+            +str entity
+            +ItemStack stack
+        }
+        class Fed {
+            +str entity
+            +int feed_level
+            +str feed_name
+        }
+        class Died {
+            +str entity
+            +str former_stage
+        }
+        class DayPassed {
+            +int new_day
+        }
+        class EventManager {
+            +Farm farm
+            +EventLog log
+            +Game game
+            +advance_day()
+            +fire_events()
+        }
+    }
+
+    namespace shop {
+        class Shop {
+            +SeedEntry seeds
+            +AnimalEntry animals
+            +FeedEntry feeds
+            +upgrades() List
+        }
+        class ShopEntry {
+            <<abstract>>
+            +render() str
+        }
+        class SeedEntry {
+            +ItemData seed
+            +CropData crop
+            +render() str
+        }
+        class AnimalEntry {
+            +AnimalData stats
+            +render() str
+        }
+        class FeedEntry {
+            +ItemData feed
+            +render() str
+        }
+        class UpgradeEntry {
+            +str name
+            +int price
+            +render() str
+        }
+    }
+
+    namespace data {
+        class ItemData {
+            +str name
+            +float price
+            +bool float_storage
+            +float feed_bonus
+        }
+        class ItemStack {
+            +ItemData item
+            +int amount
+        }
+        class AnimalData {
+            +str name
+            +AnimalStage stages
+            +AnimalStage death_stage
+            +int max_lifetime
+            +float price
+            +float productivity
+            +int feed_min
+        }
+        class AnimalStage {
+            +str name
+            +int growth_time
+            +ItemStack product
+            +int collect_interval
+            +float meat_weight
+        }
+        class CropData {
+            +str name
+            +CropStage stages
+            +CropStage death_stage
+            +int max_lifetime
+            +ItemData seed
+            +int water_min
+            +int water_max
+        }
+        class CropStage {
+            +str name
+            +int growth_time
+            +ItemStack product
+        }
+    }
+
+    class Game {
+        +Farm farm
+        +Farmer farmer
+        +EventLog log
+        +Shop shop
+        +EventManager event_manager
+        +int state
+        +bool running
+        +run()
+        +advance_day()
+    }
+
+    Crop <|-- RecurringCrop
+    ShopEntry <|-- SeedEntry
+    ShopEntry <|-- AnimalEntry
+    ShopEntry <|-- FeedEntry
+    ShopEntry <|-- UpgradeEntry
+    GameEvent <|-- StageChanged
+    GameEvent <|-- Collected
+    GameEvent <|-- Slaughtered
+    GameEvent <|-- Fed
+    GameEvent <|-- Died
+    GameEvent <|-- DayPassed
+
+    Game "1" *-- "1" Farm : содержит
+    Game "1" *-- "1" Farmer : содержит
+    Game "1" *-- "1" EventLog : содержит
+    Game "1" *-- "1" Shop : содержит
+    Game "1" *-- "1" EventManager : содержит
+    Farm "1" *-- "0..*" Plot : участки
+    Farm "1" *-- "0..*" Pen : загоны
+    Farmer "1" *-- "1" Inventory : владеет
+    Inventory "1" *-- "0..*" ItemStack : хранит
+    AnimalData "1" *-- "1..*" AnimalStage : стадии
+    CropData "1" *-- "1..*" CropStage : стадии
+
+    EventLog "1" o-- "0..*" GameEvent : логирует
+    Farm "1" o-- "0..*" Crop : содержит
+    Farm "1" o-- "0..*" Animal : содержит
+    Plot "1" o-- "0..1" Crop : посажено
+    Pen "1" o-- "0..1" Animal : размещено
+
+    ItemStack "0..*" --> "1" ItemData : тип
+    Crop "0..*" --> "1" CropData : тип
+    Animal "0..*" --> "1" AnimalData : тип
+
+    Crop ..> EventLog : пишет
+    Animal ..> EventLog : пишет
+    EventManager ..> Farm : управляет
+    EventManager ..> Game : ссылается
+`;
+
+mermaid.initialize({
+    startOnLoad: false,
+    theme: 'base',
+    themeVariables: {
+        fontFamily: 'Segoe UI, Roboto, sans-serif',
+        fontSize: '13px',
+        lineColor: '#94a3b8'
+    }
+});
+
+mermaid.render('gameClassDiagram', diagramText)
+    .then(({ svg }) => {
+        document.getElementById('mermaid-output').innerHTML = svg;
+    })
+    .catch(err => {
+        console.error('Mermaid error:', err);
+        document.getElementById('mermaid-output').innerHTML =
+            '<div style="color:#dc2626;padding:20px;font-family:monospace;text-align:left;">' +
+            '<b>Ошибка Mermaid:</b><br>' + (err.message || err) + '</div>';
+    });
+</script>
+</body>
+</html>
